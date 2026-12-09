@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan di Negeri Peluang</title>
+<meta name="claude:search" content="Game edukasi petualangan 2D bergaya kartun fantasi untuk belajar matematika peluang. Pemain menjelajahi 5 wilayah, membaca ringkasan materi, menjawab soal pilihan ganda, mengumpulkan kristal, poin, koin, dan lencana. Mirip kuis belajar bergaya game RPG untuk siswa SMP.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--card:#fffdf5;--ink:#2b2250;--soft:#6b5fa5;--gold:#ffc83d;--ok:#2fb344;--bad:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2a2350;--ink:#f5f0ff;--soft:#c9bff5}}
+:root[data-theme="dark"]{--card:#2a2350;--ink:#f5f0ff;--soft:#c9bff5}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;color:var(--ink);background:#3b2d7a;min-height:100vh;transition:background .6s}
+#wrap{max-width:820px;margin:0 auto;padding:10px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(0,0,0,.35);color:#fff;border-radius:16px;padding:8px 12px;font-weight:bold;font-size:15px}
+.hud span{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px}
+.hud button{margin-left:auto;background:none;border:0;font-size:20px;cursor:pointer}
+.bar{height:14px;background:rgba(0,0,0,.3);border-radius:9px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc83d,#ff7a59);width:0;transition:width .6s;border-radius:9px}
+.scene{text-align:center;font-size:34px;padding:10px;letter-spacing:6px;overflow:hidden;white-space:nowrap}
+.scene b{display:inline-block;animation:fl 3s ease-in-out infinite}.scene b:nth-child(2n){animation-delay:.7s}.scene b:nth-child(3n){animation-delay:1.4s}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:10px 0;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2,h3{margin:.3em 0}
+h1{font-size:clamp(26px,7vw,44px);text-align:center;color:#fff;text-shadow:0 4px 0 #0005}
+.btn{background:linear-gradient(#ffd75e,#ffb020);color:#4a2d00;border:0;border-bottom:5px solid #c47f00;border-radius:16px;padding:12px 22px;font:bold 17px inherit;font-family:inherit;cursor:pointer;margin:6px 4px}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn.alt{background:linear-gradient(#b9a7ff,#8b72f0);color:#fff;border-bottom-color:#5a43b8}
+.hero{font-size:80px;text-align:center;animation:hop 1.2s infinite}
+@keyframes hop{50%{transform:translateY(-14px) rotate(6deg)}}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.node{border-radius:18px;padding:12px;text-align:center;color:#fff;font-weight:bold;cursor:pointer;border-bottom:6px solid rgba(0,0,0,.3);transition:transform .2s}
+.node:hover{transform:scale(1.04)}.node.lock{filter:grayscale(1) brightness(.6);cursor:not-allowed}.node.done{opacity:.85}
+.node .em{font-size:40px}.node small{display:block;font-weight:normal}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{background:#fff;color:#2b2250;border:3px solid #cfc6ff;border-radius:14px;padding:13px;font:bold 17px inherit;font-family:inherit;text-align:left;cursor:pointer}
+.opt:hover:not(:disabled){border-color:#8b72f0;background:#f3efff}
+.opt.good{background:#c9f5d1;border-color:var(--ok);animation:pop .5s}
+.opt.wrong{background:#ffd5d6;border-color:var(--bad);animation:shk .5s}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{margin-top:12px;padding:12px;border-radius:14px;font-size:16px;line-height:1.45}
+.fb.g{background:#d7f7dc;color:#124d1c}.fb.r{background:#ffe1e1;color:#6a1114}
+.ex{background:#efe9ff;color:#2b2250;border-radius:14px;padding:12px;margin:10px 0;border-left:6px solid #8b72f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ex{background:#3a3170;color:#f5f0ff}}
+.sim{background:#e6f7ff;color:#0b3550;border-radius:14px;padding:12px;margin:10px 0}
+.badge{font-size:64px;text-align:center;animation:pop 1s infinite}
+.fly{position:fixed;font-size:28px;pointer-events:none;animation:up 1.4s forwards;z-index:9}
+@keyframes up{to{transform:translateY(-220px) rotate(40deg);opacity:0}}
+.stat{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;text-align:center}
+.stat div{background:#efe9ff;color:#2b2250;border-radius:14px;padding:10px 16px;min-width:110px}.stat b{font-size:26px;display:block}
+.pill{display:inline-block;background:#ffe7a3;color:#4a2d00;border-radius:12px;padding:2px 10px;font-weight:bold;font-size:14px}
+p{line-height:1.5;margin:.5em 0}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div class="hud" id="hud"></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="scene" id="scene"></div>
+<div id="app"></div>
+</div>
+<script>
+const L=[
+{n:"Hutan Ruang Sampel",e:"🌳",dec:"🌳🦋🍄🐿️🌲",bg:"linear-gradient(#8fe36b,#2e7d4f)",bd:"Lencana Penjelajah Hutan",
+s:"<b>Percobaan</b> adalah kegiatan yang hasilnya bisa diamati, misalnya melempar dadu. <b>Titik sampel</b> adalah satu hasil yang mungkin muncul. <b>Ruang sampel (S)</b> adalah himpunan semua titik sampel.<br>Dadu: S = {1, 2, 3, 4, 5, 6}, n(S) = 6. Koin: S = {A, G}, n(S) = 2 (A = angka, G = gambar).",
+ex:["Tentukan ruang sampel pelemparan dua koin sekaligus.","Koin pertama bisa A atau G, koin kedua bisa A atau G. Maka S = {AA, AG, GA, GG}, n(S) = 2 × 2 = 4."],
+qs:[["Pada percobaan melempar sebuah dadu, ruang sampelnya adalah ...","{1, 2, 3, 4, 5, 6}",["{1, 2, 3, 4, 5}","{2, 4, 6}","{0, 1, 2, 3, 4, 5, 6}"],"Dadu punya enam sisi bernomor 1 sampai 6, jadi S = {1, 2, 3, 4, 5, 6}."],
+["Banyak titik sampel pada pelemparan sebuah koin adalah ...","2",["1","3","6"],"Koin hanya punya dua sisi, yaitu angka dan gambar, sehingga n(S) = 2."],
+["Munculnya mata dadu 5 pada pelemparan sebuah dadu disebut ...","titik sampel",["ruang sampel","percobaan","frekuensi"],"Satu hasil tunggal yang mungkin muncul disebut titik sampel."],
+["Banyak anggota ruang sampel pada pelemparan dua koin sekaligus adalah ...","4",["2","3","6"],"S = {AA, AG, GA, GG}, jadi n(S) = 2 × 2 = 4."],
+["Sebuah dadu dan sebuah koin dilempar bersamaan. Banyak titik sampelnya adalah ...","12",["8","10","36"],"Dadu 6 hasil dan koin 2 hasil, sehingga 6 × 2 = 12."]]},
+{n:"Sungai Kejadian",e:"🌊",dec:"🌊🐟🛶🐸🪷",bg:"linear-gradient(#7fd8ff,#2a74d9)",bd:"Lencana Pengarung Sungai",
+s:"<b>Kejadian</b> adalah himpunan bagian dari ruang sampel, yaitu hasil-hasil yang kita inginkan. Anggota kejadian adalah titik sampel yang memenuhi syarat kejadian itu.<br>Contoh: pada dadu, kejadian A = muncul mata dadu ganjil, maka A = {1, 3, 5} dan n(A) = 3.",
+ex:["Kantong berisi 4 bola merah dan 2 bola putih. Berapa anggota kejadian terambil bola putih?","Ada 2 bola putih, jadi ada 2 cara mendapatkan bola putih. Maka n(A) = 2."],
+qs:[["Himpunan bagian dari ruang sampel disebut ...","kejadian",["percobaan","titik sampel","peluang"],"Kejadian adalah himpunan bagian dari ruang sampel."],
+["Kantong berisi 5 bola merah, 3 bola biru, dan 2 bola kuning. Banyak anggota kejadian terambil bola biru adalah ...","3",["5","2","10"],"Ada 3 bola biru, jadi n(biru) = 3."],
+["Pada pelemparan sebuah dadu, kejadian A = muncul mata dadu genap. Anggota A adalah ...","{2, 4, 6}",["{1, 3, 5}","{2, 3, 5}","{1, 2, 3}"],"Bilangan genap pada dadu adalah 2, 4, dan 6."],
+["Pada pelemparan sebuah dadu, kejadian muncul bilangan prima memiliki anggota ...","{2, 3, 5}",["{1, 2, 3, 5}","{3, 5}","{2, 4, 6}"],"Bilangan prima punya tepat dua faktor, jadi 2, 3, dan 5. Angka 1 bukan prima."],
+["Pada kantong berisi 5 bola merah, 3 bola biru, dan 2 bola kuning, banyak anggota kejadian terambil bola bukan merah adalah ...","5",["3","2","10"],"Bukan merah berarti biru atau kuning: 3 + 2 = 5."]]},
+{n:"Gua Peluang",e:"🕳️",dec:"🦇💎🪨🔦🕯️",bg:"linear-gradient(#8a7fa8,#2b2447)",bd:"Lencana Penambang Peluang",
+s:"Peluang kejadian A dihitung dengan rumus:<br><b>P(A) = n(A) / n(S)</b><br>n(A) = banyak anggota kejadian, n(S) = banyak anggota ruang sampel. Nilai peluang selalu antara 0 dan 1.",
+ex:["Berapa peluang muncul mata dadu genap pada pelemparan sebuah dadu?","A = {2, 4, 6}, n(A) = 3 dan n(S) = 6. P(A) = 3/6 = 1/2."],
+qs:[["Sebuah dadu dilempar sekali. Peluang muncul mata dadu 4 adalah ...","1/6",["1/4","4/6","1/2"],"n(A) = 1 dan n(S) = 6, jadi P = 1/6."],
+["Sebuah dadu dilempar sekali. Peluang muncul mata dadu genap adalah ...","1/2",["1/3","1/6","2/3"],"A = {2, 4, 6}, P = 3/6 = 1/2."],
+["Sebuah dadu dilempar sekali. Peluang tidak muncul mata dadu 6 adalah ...","5/6",["1/6","1/5","4/6"],"Selain 6 ada 5 hasil (1, 2, 3, 4, 5), jadi P = 5/6."],
+["Sebuah dadu dilempar sekali. Peluang muncul mata dadu lebih dari 4 adalah ...","1/3",["1/6","1/2","2/3"],"Lebih dari 4 adalah {5, 6}, jadi P = 2/6 = 1/3."],
+["Dua koin dilempar bersamaan. Peluang keduanya muncul angka adalah ...","1/4",["1/2","1/3","3/4"],"S = {AA, AG, GA, GG}, hanya AA yang memenuhi, jadi P = 1/4."]]},
+{n:"Kastil Peluang",e:"🏰",dec:"🏰🐉🛡️⚔️👑",bg:"linear-gradient(#ffb08a,#b04a8f)",bd:"Lencana Ksatria Kastil",
+s:"<b>Peluang teoretik</b> dihitung dengan rumus n(A)/n(S) tanpa melakukan percobaan. <b>Peluang empirik</b> dihitung dari hasil percobaan sebenarnya: <b>frekuensi muncul / banyak percobaan</b>. Makin banyak percobaan, peluang empirik cenderung mendekati peluang teoretik.<br><b>Frekuensi harapan</b> = peluang × banyak percobaan.",
+ex:["Koin dilempar 40 kali dan muncul angka 18 kali. Berapa peluang empirik angka?","P empirik = 18/40 = 9/20. (Peluang teoretiknya 1/2 = 20/40, hasilnya mirip tapi belum tentu sama.)"],
+sim:1,
+qs:[["Peluang empirik dihitung berdasarkan ...","hasil percobaan yang sebenarnya dilakukan",["banyak anggota ruang sampel saja","tebakan pemain","jumlah sisi dadu saja"],"Peluang empirik = frekuensi muncul dibagi banyak percobaan yang benar-benar dilakukan."],
+["Koin dilempar 50 kali dan muncul gambar 28 kali. Peluang empirik muncul gambar adalah ...","14/25",["1/2","11/25","28/22"],"28/50 disederhanakan dengan dibagi 2 menjadi 14/25."],
+["Sebuah dadu dilempar 60 kali. Frekuensi harapan muncul mata dadu 6 adalah ...","10",["6","12","60"],"Peluang teoretik 1/6, maka harapan = 1/6 × 60 = 10."],
+["Sebuah koin dilempar 100 kali. Frekuensi harapan muncul angka adalah ...","50",["25","100","10"],"Harapan = 1/2 × 100 = 50 kali."],
+["Dadu dilempar 120 kali dan mata dadu 5 muncul 25 kali. Peluang empirik muncul mata dadu 5 adalah ...","5/24",["1/6","1/5","25/95"],"25/120 dibagi 5 menjadi 5/24. Peluang teoretiknya 1/6 = 4/24, jadi berbeda sedikit."]]},
+{n:"Kuil Keberuntungan",e:"🛕",dec:"🛕✨🔮🌟🗿",bg:"linear-gradient(#ffe27a,#e07a1f)",bd:"Lencana Penyelamat Negeri",
+s:"Ini pertempuran melawan bos terakhir! Gunakan semua ilmumu: ruang sampel, kejadian, P(A) = n(A)/n(S), peluang empirik, dan frekuensi harapan.<br>Tips: pada dua dadu, n(S) = 6 × 6 = 36. Pada dua koin, n(S) = 4.",
+ex:["Dua dadu dilempar. Peluang jumlah mata dadu 5?","Pasangan jumlah 5: (1,4), (2,3), (3,2), (4,1) sehingga n(A) = 4. P = 4/36 = 1/9."],
+qs:[["Sebuah dadu dilempar sekali. Peluang muncul mata dadu yang merupakan faktor dari 6 adalah ...","2/3",["1/2","1/3","5/6"],"Faktor 6 adalah {1, 2, 3, 6}, n = 4. P = 4/6 = 2/3."],
+["Kantong berisi 4 bola merah dan 6 bola biru. Satu bola diambil secara acak. Peluang terambil bola merah adalah ...","2/5",["3/5","4/6","1/4"],"n(merah) = 4 dan n(S) = 10, jadi P = 4/10 = 2/5."],
+["Dua dadu dilempar bersamaan. Peluang jumlah kedua mata dadu 7 adalah ...","1/6",["1/12","7/36","1/7"],"Jumlah 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), jadi 6 hasil. P = 6/36 = 1/6."],
+["Dua koin dilempar bersamaan. Peluang muncul paling sedikit satu gambar adalah ...","3/4",["1/2","1/4","2/3"],"Hasil yang memenuhi: AG, GA, GG sehingga 3 dari 4. Atau 1 − P(AA) = 1 − 1/4 = 3/4."],
+["Sebuah dadu dilempar 180 kali. Frekuensi harapan muncul mata dadu prima adalah ...","90",["60","30","120"],"Prima: {2, 3, 5}, P = 3/6 = 1/2. Harapan = 1/2 × 180 = 90."]]}
+];
+const S={pts:0,coins:0,ok:0,bad:0,open:0,done:[],c:0,i:0,tried:false,o:[],mute:false};
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac;
+function snd(t){if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const seq={ok:[523,659,784],bad:[260,180],win:[523,659,784,1047,1319],tap:[440]}[t];seq.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=t=="bad"?"sawtooth":"triangle";o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+k*.12;o.start(s);g.gain.exponentialRampToValueAtTime(.001,s+.2);o.stop(s+.22)})}catch(e){}}
+function fly(em){for(let k=0;k<8;k++){const d=document.createElement("div");d.className="fly";d.textContent=em;d.style.left=(20+Math.random()*60)+"vw";d.style.top=(50+Math.random()*30)+"vh";d.style.animationDelay=(k*.08)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}}
+function hud(){const prog=S.done.length*20+(S.c<5&&S.inQ?S.i*4:0);$("hud").innerHTML=`<span>⭐ ${S.pts}</span><span>🪙 ${S.coins}</span><span>💎 ${S.done.length}/5</span><button onclick="S.mute=!S.mute;hud()" aria-label="Suara">${S.mute?"🔇":"🔊"}</button>`;$("pb").style.width=Math.min(100,prog)+"%"}
+function scene(l){$("scene").innerHTML=(l?L[l].dec:"🌳🌊🕳️🏰🛕").match(/.\uFE0F?/gu).map(x=>`<b>${x}</b>`).join("");document.body.style.background=l?L[l].bg:"linear-gradient(#5b3fc9,#2a1c6b)"}
+function title(){S.inQ=0;hud();scene();$("app").innerHTML=`<h1>💎 PETUALANGAN DI NEGERI PELUANG 💎</h1><div class="card"><div class="hero">🤠</div><p>Halo, petualang cilik! Kristal Keberuntungan di Negeri Peluang pecah menjadi 5 bagian dan negeri pun kacau. Jelajahi 5 wilayah, jawab soal peluang, dan kumpulkan semua kristal untuk menyelamatkan negeri!</p><p style="text-align:center"><button class="btn" onclick="snd('tap');map()">▶ Mulai Petualangan</button></p></div>`}
+function map(){S.inQ=0;hud();scene();$("app").innerHTML=`<div class="card"><h2>🗺️ Peta Negeri Peluang</h2><p>Selesaikan wilayah secara berurutan untuk membuka wilayah berikutnya.</p><div class="map">${L.map((l,k)=>{const d=S.done.includes(k),lk=k>S.open;return`<div class="node ${lk?"lock":""} ${d?"done":""}" style="background:${l.bg}" onclick="${lk||d?"snd('bad')":`intro(${k})`}"><div class="em">${lk?"🔒":d?"✅":l.e}</div>Level ${k+1}<small>${l.n}</small>${d?`<small>🏅 ${l.bd}</small>`:""}</div>`}).join("")}</div></div>`}
+function intro(k){S.c=k;S.i=0;S.inQ=0;snd("tap");hud();scene(k);const l=L[k];$("app").innerHTML=`<div class="card"><span class="pill">Level ${k+1}</span><h2>${l.e} ${l.n}</h2><h3>📖 Ringkasan Materi</h3><p>${l.s}</p><div class="ex"><b>Contoh soal:</b> ${l.ex[0]}<br><b>Pembahasan:</b> ${l.ex[1]}</div>${l.sim?simUI():""}<p style="text-align:center"><button class="btn alt" onclick="map()">⬅ Peta</button><button class="btn" onclick="ask()">Mulai Tantangan ⚔️</button></p></div>`}
+function simUI(){return`<div class="sim"><b>🧪 Simulasi percobaan</b><p>Coba lempar sendiri dan bandingkan peluang empirik dengan teoretik.</p><button class="btn alt" onclick="sim('c',10)">🪙 Koin 10×</button><button class="btn alt" onclick="sim('c',100)">🪙 Koin 100×</button><button class="btn alt" onclick="sim('d',60)">🎲 Dadu 60×</button><div id="so"></div></div>`}
+function sim(t,n){snd("tap");let r;if(t=="c"){let a=0;for(let k=0;k<n;k++)if(Math.random()<.5)a++;r=`Dari ${n} lemparan koin: angka ${a} kali, gambar ${n-a} kali.<br>Peluang empirik angka = ${a}/${n} = ${(a/n).toFixed(2)}. Peluang teoretik = 1/2 = 0,50.`}else{const c=[0,0,0,0,0,0];for(let k=0;k<n;k++)c[Math.floor(Math.random()*6)]++;r=`Dari ${n} lemparan dadu: `+c.map((x,k)=>`mata ${k+1} = ${x}×`).join(", ")+`.<br>Peluang empirik mata 6 = ${c[5]}/${n} = ${(c[5]/n).toFixed(2)}. Peluang teoretik = 1/6 ≈ 0,17.`}$("so").innerHTML=`<p>${r}</p>`}
+function ask(){S.inQ=1;S.tried=false;const k=S.c,q=L[k].qs[S.i];S.o=sh([q[1],...q[2]]);hud();scene(k);$("app").innerHTML=`<div class="card"><span class="pill">Level ${k+1} · Soal ${S.i+1} dari 5</span><h2 style="font-size:20px;margin-top:10px">${q[0]}</h2><div class="opts" id="opts">${S.o.map((o,x)=>`<button class="opt" onclick="pick(${x})">${["A","B","C","D"][x]}. ${o}</button>`).join("")}</div><div id="fb"></div></div>`}
+function pick(x){const q=L[S.c].qs[S.i],b=document.querySelectorAll(".opt")[x];if(S.o[x]==q[1]){snd("ok");fly("⭐");S.pts+=10;if(!S.tried)S.coins++;S.ok++;document.querySelectorAll(".opt").forEach(e=>e.disabled=true);b.classList.add("good");$("fb").innerHTML=`<div class="fb g">🎉 <b>Benar! +10 poin${S.tried?"":" +1 koin 🪙"}</b><br>${q[3]}</div><p style="text-align:center"><button class="btn" onclick="next()">${S.i<4?"Soal Berikutnya ➡":"Selesaikan Level 🏁"}</button></p>`}else{snd("bad");S.bad++;S.tried=true;b.classList.add("wrong");b.disabled=true;$("fb").innerHTML=`<div class="fb r">😅 <b>Belum tepat, coba lagi ya!</b><br>Penjelasan: ${q[3].replace(/^.*$/,"Ingat konsepnya lalu hitung kembali. Petunjuk: "+q[3])}</div>`}hud()}
+function next(){if(S.i<4){S.i++;ask()}else finish()}
+function finish(){const k=S.c;S.inQ=0;if(!S.done.includes(k))S.done.push(k);S.open=Math.max(S.open,k+1);hud();snd(k==4?"win":"ok");fly("💎");if(k==4)return win();const l=L[k];$("app").innerHTML=`<div class="card"><h2 style="text-align:center">🎊 Level ${k+1} Selesai!</h2><div class="badge">🏅</div><p style="text-align:center"><b>${l.bd}</b><br>Kamu mendapatkan Kristal Keberuntungan ke-${S.done.length} 💎</p><p style="text-align:center"><button class="btn" onclick="map()">Lanjut ke Peta 🗺️</button></p></div>`}
+function win(){scene(4);$("app").innerHTML=`<div class="card"><h2 style="text-align:center;font-size:clamp(20px,5vw,30px)">🎆 SELAMAT! KAMU BERHASIL MENYELAMATKAN NEGERI PELUANG! 🎆</h2><div class="hero">🤠💎</div><div class="stat"><div><b>${S.pts}</b>Total Skor</div><div><b>${S.ok}</b>Jawaban Benar</div><div><b>${S.bad}</b>Jawaban Salah</div><div><b>🪙 ${S.coins}</b>Koin</div></div><h3>🏅 Penghargaan</h3><p>${L.map(l=>`${l.e} ${l.bd}`).join("<br>")}</p><p style="text-align:center"><button class="btn" onclick="again()">🔄 Main Lagi</button></p></div>`;for(let k=0;k<4;k++)setTimeout(()=>fly(["🎉","⭐","💎","🎊"][k]),k*400)}
+function again(){Object.assign(S,{pts:0,coins:0,ok:0,bad:0,open:0,done:[],c:0,i:0});title()}
+title();
+</script>
+</body>
+</html>
